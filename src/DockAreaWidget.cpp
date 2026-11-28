@@ -108,7 +108,13 @@ public:
 	 */
 	void insertWidget(int index, QWidget* Widget)
 	{
-		Widget->setParent(nullptr);
+		// Widgets that are not current stay hidden children of the area instead of
+		// losing their parent. A native window inside one (a view rendered with
+		// D3D, Vulkan or OpenGL) then never leaves the top level window, so the
+		// compositor has nothing to reattach when it is shown again and does not
+		// show a frame of the window behind it.
+		Widget->setParent(m_ParentLayout->parentWidget());
+		Widget->hide();
 		if (index < 0)
 		{
 			index = m_Widgets.count();
@@ -143,9 +149,13 @@ public:
 			m_CurrentWidget = nullptr;
 			m_CurrentIndex = -1;
 		}
-		else if (indexOf(Widget) < m_CurrentIndex)
+		else
 		{
-			--m_CurrentIndex;
+			if (indexOf(Widget) < m_CurrentIndex)
+			{
+				--m_CurrentIndex;
+			}
+			Widget->setParent(nullptr);
 		}
 		m_Widgets.removeOne(Widget);
 	}
@@ -179,18 +189,17 @@ public:
 			parent->setUpdatesEnabled(false);
 		}
 
+		// The outgoing widget stays a hidden child of the area (see insertWidget),
+		// and the incoming one is shown before it is hidden, so that no frame
+		// shows neither of them
 		if (m_CurrentWidget)
 		{
-			auto LayoutItem = m_ParentLayout->takeAt(1);
-			if (LayoutItem)
-			{
-				LayoutItem->widget()->setParent(nullptr);
-			}
-			delete LayoutItem;
+			delete m_ParentLayout->takeAt(1);
 		}
 
 		m_ParentLayout->insertWidget(1, next);
-		if (prev)
+		next->show();
+		if (prev && prev != next)
 		{
 			prev->hide();
 		}
