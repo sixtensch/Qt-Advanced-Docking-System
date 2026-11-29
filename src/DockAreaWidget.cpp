@@ -161,6 +161,19 @@ public:
 	}
 
 	/**
+	 * Moves the widget at one index to another, leaving it where it is in the
+	 * window, so the current widget stays shown
+	 */
+	void moveWidget(int fromIndex, int toIndex)
+	{
+		m_Widgets.move(fromIndex, toIndex);
+		if (m_CurrentWidget)
+		{
+			m_CurrentIndex = m_Widgets.indexOf(m_CurrentWidget);
+		}
+	}
+
+	/**
 	 * Returns the current selected widget
 	 */
 	QWidget* currentWidget() const
@@ -865,9 +878,7 @@ void CDockAreaWidget::reorderDockWidget(int fromIndex, int toIndex)
 		return;
 	}
 
-	auto Widget = d->ContentsLayout->widget(fromIndex);
-	d->ContentsLayout->removeWidget(Widget);
-	d->ContentsLayout->insertWidget(toIndex, Widget);
+	d->ContentsLayout->moveWidget(fromIndex, toIndex);
 	setCurrentIndex(toIndex);
 }
 
