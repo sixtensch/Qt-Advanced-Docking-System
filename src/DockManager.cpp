@@ -1116,6 +1116,17 @@ void CDockManager::removeDockWidget(CDockWidget* Dockwidget)
 }
 
 //============================================================================
+void CDockManager::renameDockWidget(CDockWidget* Dockwidget, const QString& ObjectName)
+{
+	if (d->DockWidgetsMap.value(Dockwidget->objectName()) == Dockwidget)
+	{
+		d->DockWidgetsMap.remove(Dockwidget->objectName());
+	}
+	Dockwidget->setObjectName(ObjectName);
+	d->DockWidgetsMap.insert(ObjectName, Dockwidget);
+}
+
+//============================================================================
 QMap<QString, CDockWidget*> CDockManager::dockWidgetsMap() const
 {
 	return d->DockWidgetsMap;

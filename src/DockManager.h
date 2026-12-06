@@ -499,6 +499,12 @@ public:
 	void removeDockWidget(CDockWidget* Dockwidget);
 
 	/**
+	 * Gives a dock widget the manager holds a new object name, which
+	 * findDockWidget() and saved states know it by, leaving it where it is
+	 */
+	void renameDockWidget(CDockWidget* Dockwidget, const QString& ObjectName);
+
+	/**
 	 * This function returns a readable reference to the internal dock
 	 * widgets map so that it is possible to iterate over all dock widgets
 	 */
