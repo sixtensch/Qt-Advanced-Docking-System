@@ -35,6 +35,8 @@
 #include "DockWidget.h"
 #include "FloatingDockContainer.h"
 
+#include <functional>
+
 
 QT_FORWARD_DECLARE_CLASS(QSettings)
 QT_FORWARD_DECLARE_CLASS(QMenu)
@@ -704,6 +706,18 @@ public:
 	 * nullptr.
 	 */
 	CDockWidget* focusedDockWidget() const;
+
+	/**
+	 * Asked whenever a dock area is told to show one of its dock widgets, the one
+	 * it shows included, with the area and the index, however it is told (a tab
+	 * clicked, setAsCurrentTab, raise). Returning true holds the change: the area
+	 * goes on showing what it shows, and whoever held it shows the dock widget
+	 * itself later, as once a view in it has drawn a frame to show. A tab clicked
+	 * is current in the tab bar meanwhile. Not asked while the state is restored.
+	 */
+	using CurrentChangeHold = std::function<bool(CDockAreaWidget* DockArea, int Index)>;
+	void setCurrentChangeHold(const CurrentChangeHold& Hold);
+	const CurrentChangeHold& currentChangeHold() const;
 
     /**
      * Returns the sizes of the splitter that contains the dock area.

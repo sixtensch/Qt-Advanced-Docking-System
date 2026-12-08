@@ -121,6 +121,7 @@ struct DockManagerPrivate
 	CDockManager::eViewMenuInsertionOrder MenuInsertionOrder = CDockManager::MenuAlphabeticallySorted;
     CDockManager::ColorSchemeMode ColorSchemeMode = CDockManager::ColorSchemeMode::FollowPalette;
 	bool RestoringState = false;
+	CDockManager::CurrentChangeHold CurrentChangeHold;
 	QVector<CFloatingDockContainer*> UninitializedFloatingWidgets;
 	CDockFocusController* FocusController = nullptr;
     CDockWidget* CentralWidget = nullptr;
@@ -1483,6 +1484,20 @@ CDockWidget* CDockManager::focusedDockWidget() const
 		return d->FocusController->focusedDockWidget();
 	}
 }
+
+//===========================================================================
+void CDockManager::setCurrentChangeHold(const CurrentChangeHold& Hold)
+{
+	d->CurrentChangeHold = Hold;
+}
+
+
+//===========================================================================
+const CDockManager::CurrentChangeHold& CDockManager::currentChangeHold() const
+{
+	return d->CurrentChangeHold;
+}
+
 
 //===========================================================================
 QList<int> CDockManager::splitterSizes(CDockAreaWidget *ContainedArea) const

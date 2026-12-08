@@ -753,6 +753,13 @@ void CDockAreaWidget::setCurrentIndex(int index)
 		return;
     }
 
+	// Held where the manager's holder says so, which shows the widget itself later
+	auto Manager = dockManager();
+	if (Manager && !Manager->isRestoringState() && Manager->currentChangeHold() && Manager->currentChangeHold()(this, index))
+	{
+		return;
+	}
+
 	auto cw = d->ContentsLayout->currentWidget();
 	auto nw = d->ContentsLayout->widget(index);
 	if (cw == nw && !nw->isHidden())
