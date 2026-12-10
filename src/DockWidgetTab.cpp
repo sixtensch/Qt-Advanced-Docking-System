@@ -553,6 +553,12 @@ void CDockWidgetTab::mouseMoveEvent(QMouseEvent* ev)
 
     auto MappedPos = mapToParent(ev->pos());
     bool MouseOutsideBar = (MappedPos.x() < 0) || (MappedPos.x() > parentWidget()->rect().right());
+    // A tab being reordered is held at the strip's ends, so only pulling it
+    // up or down takes it off
+    if (d->isDraggingState(DraggingTab))
+    {
+    	MouseOutsideBar = false;
+    }
     // Maybe a fixed drag distance is better here ?
     int DragDistanceY = qAbs(d->GlobalDragStartMousePosition.y() - internal::globalPositionOf(ev).y());
     if (DragDistanceY >= CDockManager::startDragDistance() || MouseOutsideBar)
