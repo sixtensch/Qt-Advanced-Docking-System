@@ -227,7 +227,11 @@ void DockManagerPrivate::loadStylesheet()
         CurrentStylesheetDark = false;
     FileName += ".css";
 	QFile StyleSheetFile(FileName);
-	StyleSheetFile.open(QIODevice::ReadOnly);
+	if (!StyleSheetFile.open(QIODevice::ReadOnly))
+	{
+		qWarning() << "Couldn't open the dock manager's stylesheet" << FileName;
+		return;
+	}
 	QTextStream StyleSheetStream(&StyleSheetFile);
 	Result = StyleSheetStream.readAll();
 	StyleSheetFile.close();
