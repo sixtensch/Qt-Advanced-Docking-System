@@ -629,7 +629,12 @@ void DockContainerWidgetPrivate::dropIntoCenterOfSection(
 	auto NewDockWidgets = FloatingContainer->dockWidgets();
 	auto TopLevelDockArea = FloatingContainer->topLevelDockArea();
 	int NewCurrentIndex = -1;
-	TabIndex = qMax(0, TabIndex);
+	// A drop that names no tab, as one on the center of the cross, adds the
+	// dropped widgets after the area's own
+	if (TabIndex < 0)
+	{
+		TabIndex = TargetArea->dockWidgetsCount();
+	}
 
 	// If the floating widget contains only one single dock are, then the
 	// current dock widget of the dock area will also be the future current
@@ -651,7 +656,10 @@ void DockContainerWidgetPrivate::dropIntoCenterOfSection(
 			NewCurrentIndex = i;
 		}
 	}
-	TargetArea->setCurrentIndex(NewCurrentIndex + TabIndex);
+	if (NewCurrentIndex >= 0)
+	{
+		TargetArea->setCurrentIndex(NewCurrentIndex + TabIndex);
+	}
 	TargetArea->updateTitleBarVisibility();
 	return;
 }
@@ -752,7 +760,12 @@ void DockContainerWidgetPrivate::moveIntoCenterOfSection(QWidget* Widget, CDockA
 	auto DroppedDockWidget = qobject_cast<CDockWidget*>(Widget);
 	auto DroppedArea = qobject_cast<CDockAreaWidget*>(Widget);
 
-	TabIndex = qMax(0, TabIndex);
+	// A drop that names no tab, as one on the center of the cross, adds the
+	// dropped widgets after the area's own
+	if (TabIndex < 0)
+	{
+		TabIndex = TargetArea->dockWidgetsCount();
+	}
 	if (DroppedDockWidget)
 	{
 		CDockAreaWidget* OldDockArea = DroppedDockWidget->dockAreaWidget();
@@ -776,7 +789,10 @@ void DockContainerWidgetPrivate::moveIntoCenterOfSection(QWidget* Widget, CDockA
 			CDockWidget* DockWidget = NewDockWidgets[i];
 			TargetArea->insertDockWidget(TabIndex + i, DockWidget, false);
 		}
-		TargetArea->setCurrentIndex(TabIndex + NewCurrentIndex);
+		if (NewCurrentIndex >= 0)
+		{
+			TargetArea->setCurrentIndex(TabIndex + NewCurrentIndex);
+		}
 		DroppedArea->dockContainer()->removeDockArea(DroppedArea);
 		DroppedArea->deleteLater();
 	}
