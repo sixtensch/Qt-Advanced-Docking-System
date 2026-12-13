@@ -47,6 +47,8 @@
 #include "ads_globals.h"
 #include "DockWidget.h"
 #include "DockAreaWidget.h"
+#include "DockAreaTitleBar.h"
+#include "DockAreaTabBar.h"
 #include "FloatingDockContainer.h"
 #include "DockOverlay.h"
 #include "DockManager.h"
@@ -543,25 +545,29 @@ void CDockWidgetTab::mouseMoveEvent(QMouseEvent* ev)
         return;
     }
 
-    // move tab
+    // move tab, the others making way for it where it would drop
     if (d->isDraggingState(DraggingTab))
     {
         // Moving the tab is always allowed because it does not mean moving the
     	// dock widget around
     	d->moveTab(ev);
+    	d->DockArea->titleBar()->tabBar()->showTabMoving(this);
     }
 
     auto MappedPos = mapToParent(ev->pos());
     bool MouseOutsideBar = (MappedPos.x() < 0) || (MappedPos.x() > parentWidget()->rect().right());
-    // A tab being reordered is held at the strip's ends, so only pulling it
-    // up or down takes it off
-    if (d->isDraggingState(DraggingTab))
-    {
-    	MouseOutsideBar = false;
-    }
     // Maybe a fixed drag distance is better here ?
     int DragDistanceY = qAbs(d->GlobalDragStartMousePosition.y() - internal::globalPositionOf(ev).y());
-    if (DragDistanceY >= CDockManager::startDragDistance() || MouseOutsideBar)
+    bool PulledOff = DragDistanceY >= CDockManager::startDragDistance() || MouseOutsideBar;
+    // A tab being reordered is held in its strip, which has a band of slack as
+    // tall as the tab above and below it, and at its ends, so only pulling it
+    // clear of the band takes it off
+    if (d->isDraggingState(DraggingTab))
+    {
+    	int Slack = height();
+    	PulledOff = MappedPos.y() < -Slack || MappedPos.y() > parentWidget()->height() + Slack;
+    }
+    if (PulledOff)
 	{
 		// If this is the last dock area in a dock container with only
     	// one single dock widget it does not make  sense to move it to a new

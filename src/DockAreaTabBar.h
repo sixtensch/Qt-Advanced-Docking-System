@@ -93,6 +93,12 @@ public:
 	void removeTab(CDockWidgetTab* Tab);
 
 	/**
+	 * Moves the other tabs aside to where they would stand with the given tab,
+	 * being dragged along the strip, dropped where it is now
+	 */
+	void showTabMoving(CDockWidgetTab* Tab);
+
+	/**
 	 * Returns the number of tabs in this tabbar
 	 */
 	int count() const;

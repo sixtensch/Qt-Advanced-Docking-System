@@ -46,6 +46,7 @@
 #include "DockWidgetTab.h"
 
 #include <iostream>
+#include <climits>
 
 
 namespace ads
@@ -356,52 +357,89 @@ CDockWidgetTab* CDockAreaTabBar::tab(int Index) const
 
 
 //===========================================================================
+// The shown tabs other than the one dragged along the strip, in order, and the
+// place among them its middle is nearest to as it stands now
+static int dropPlace(QBoxLayout* Layout, CDockWidgetTab* MovingTab, QList<CDockWidgetTab*>& Others)
+{
+	for (int i = 0; i < Layout->count(); ++i)
+	{
+		CDockWidgetTab* Tab = qobject_cast<CDockWidgetTab*>(Layout->itemAt(i)->widget());
+		if (Tab && Tab != MovingTab && !Tab->isHidden())
+		{
+			Others.append(Tab);
+		}
+	}
+
+	int Middle = MovingTab->x() + MovingTab->width() / 2;
+	int At = Layout->contentsRect().left();
+	int Best = 0;
+	int BestDistance = INT_MAX;
+	for (int Place = 0; Place <= Others.count(); ++Place)
+	{
+		int Distance = qAbs(At + MovingTab->width() / 2 - Middle);
+		if (Distance < BestDistance)
+		{
+			Best = Place;
+			BestDistance = Distance;
+		}
+		if (Place < Others.count())
+		{
+			At += Others[Place]->width();
+		}
+	}
+	return Best;
+}
+
+
+//===========================================================================
+void CDockAreaTabBar::showTabMoving(CDockWidgetTab* MovingTab)
+{
+	QList<CDockWidgetTab*> Others;
+	int Place = dropPlace(d->TabsLayout, MovingTab, Others);
+	int At = d->TabsLayout->contentsRect().left();
+	for (int i = 0; i < Others.count(); ++i)
+	{
+		if (i == Place)
+		{
+			At += MovingTab->width();
+		}
+		Others[i]->move(At, Others[i]->y());
+		At += Others[i]->width();
+	}
+}
+
+
+//===========================================================================
 void CDockAreaTabBar::onTabWidgetMoved(const QPoint& GlobalPos)
 {
+	Q_UNUSED(GlobalPos);
 	CDockWidgetTab* MovingTab = qobject_cast<CDockWidgetTab*>(sender());
 	if (!MovingTab)
 	{
 		return;
 	}
 
+	// Dropped where the other tabs made way for it
 	int fromIndex = d->TabsLayout->indexOf(MovingTab);
-	auto MousePos = mapFromGlobal(GlobalPos);
-	MousePos.rx() = qMax(0, MousePos.x());
-	MousePos.rx() = qMin(width(), MousePos.x());
-	int toIndex = -1;
-	// Find tab under mouse
-	for (int i = 0; i < count(); ++i)
-	{
-		CDockWidgetTab* DropTab = tab(i);
-		auto TabGeometry = DropTab->geometry();
-		TabGeometry.setTopLeft(d->TabsContainerWidget->mapToParent(TabGeometry.topLeft()));
-		TabGeometry.setBottomRight(d->TabsContainerWidget->mapToParent(TabGeometry.bottomRight()));
-		if (DropTab == MovingTab || !DropTab->isVisibleTo(this)
-		    || !TabGeometry.contains(MousePos))
-		{
-			continue;
-		}
-
-		toIndex = d->TabsLayout->indexOf(DropTab);
-		if (toIndex == fromIndex)
-		{
-			toIndex = -1;
-		}
-		break;
-	}
-
-	if (toIndex > -1)
+	QList<CDockWidgetTab*> Others;
+	int Place = dropPlace(d->TabsLayout, MovingTab, Others);
+	int toIndex = fromIndex;
+	if (!Others.isEmpty())
 	{
 		d->TabsLayout->removeWidget(MovingTab);
+		toIndex = Place < Others.count() ? d->TabsLayout->indexOf(Others[Place])
+			: d->TabsLayout->indexOf(Others.last()) + 1;
 		d->TabsLayout->insertWidget(toIndex, MovingTab);
+	}
+
+	// Every tab back in its place in the layout at once, the moved one included
+	d->TabsLayout->invalidate();
+	d->TabsLayout->activate();
+	if (toIndex != fromIndex)
+	{
         ADS_PRINT("tabMoved from " << fromIndex << " to " << toIndex);
 		Q_EMIT tabMoved(fromIndex, toIndex);
 		setCurrentIndex(toIndex);
-	}
-	else
-	{
-		// Ensure that the moved tab is reset to its start position
-		d->TabsLayout->update();
 	}
 }
 
