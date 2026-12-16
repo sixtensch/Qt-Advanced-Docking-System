@@ -625,7 +625,12 @@ void CDockWidgetTab::contextMenuEvent(QContextMenuEvent* ev)
 		return;
 	}
 
-    auto Menu = buildContextMenu(nullptr);
+	// Parented to the top level window: Qt takes a popup's transient parent from
+	// its nearest native ancestor, which must be top level, and a tab may sit
+	// under a native child window, as a splitter becomes beside a native widget.
+	// It goes as it closes, or with the window should an action close that.
+	auto Menu = buildContextMenu(new QMenu(window()));
+	Menu->setAttribute(Qt::WA_DeleteOnClose);
 	d->saveDragStartMousePosition(ev->globalPos());
 	Menu->exec(ev->globalPos());
 }

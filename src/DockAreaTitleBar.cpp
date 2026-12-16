@@ -865,9 +865,10 @@ void CDockAreaTitleBar::contextMenuEvent(QContextMenuEvent* ev)
 		return;
 	}
 
-    auto Menu = buildContextMenu(nullptr);
+	// Parented to the top level window, as a tab's menu is (CDockWidgetTab)
+	auto Menu = buildContextMenu(new QMenu(window()));
+	Menu->setAttribute(Qt::WA_DeleteOnClose);
 	Menu->exec(ev->globalPos());
-    delete Menu;
 }
 
 QMenu* CDockAreaTitleBar::buildContextMenu(QMenu *Menu)
